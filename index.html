@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Para Maria ❤️</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Pinyon+Script&family=Montserrat:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        background-color: #050002;
+        font-family: "Montserrat", sans-serif;
+      }
+
+      #canvas-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+      }
+
+      .ui-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        text-align: center;
+        /* Sombra global para garantir leitura contra o brilho */
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      }
+
+      .poetic-font {
+        font-family: "Pinyon Script", cursive;
+      }
+
+      .cinematic-font {
+        font-family: "Cinzel", serif;
+      }
+
+      /* Transições de Texto */
+      .text-slide {
+        position: absolute;
+        opacity: 0;
+        transition:
+          opacity 1.5s ease-in-out,
+          transform 2s ease-out;
+        transform: translateY(20px);
+        max-width: 900px;
+        padding: 0 20px;
+        pointer-events: none;
+      }
+
+      .text-slide.active {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Botão interativo */
+      .start-btn {
+        pointer-events: auto;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        padding: 15px 40px;
+        border-radius: 2px;
+        color: #ffffff;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.5s ease;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        font-family: "Cinzel", serif;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+      }
+
+      .start-btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        transition: 0.5s;
+      }
+
+      .start-btn:hover::before {
+        left: 100%;
+      }
+
+      .start-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: #fff;
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        box-shadow: 0 0 25px rgba(255, 20, 147, 0.4);
+      }
+
+      .hidden {
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Container do Three.js -->
+    <div id="canvas-container"></div>
+
+    <!-- Camada de Interface -->
+    <div class="ui-layer">
+      <!-- Tela Inicial -->
+      <div
+        id="intro-screen"
+        class="flex flex-col items-center gap-8 transition-opacity duration-1000"
+      >
+        <h1
+          class="cinematic-font text-5xl md:text-7xl text-white tracking-[0.15em] mb-2 font-bold drop-shadow-[0_5px_5px_rgba(0,0,0,0.8)]"
+        >
+          MARIA
+        </h1>
+        <p
+          class="text-sm md:text-base text-gray-200 tracking-widest uppercase mb-8 font-semibold drop-shadow-md"
+        >
+          Toque para colapsar o universo
+        </p>
+        <button id="start-btn" class="start-btn">Iniciar Jornada</button>
+      </div>
+
+      <!-- Container de Frases -->
+      <div
+        id="text-container"
+        class="relative w-full h-full flex items-center justify-center pointer-events-none"
+      >
+        <!-- Frase 1: Intro Cósmica -->
+        <div class="text-slide flex flex-col items-center gap-6" data-index="0">
+          <p
+            class="text-xl md:text-2xl text-gray-100 font-medium tracking-wider drop-shadow-xl"
+          >
+            Antes de você...
+          </p>
+          <h2
+            class="cinematic-font text-3xl md:text-5xl text-white leading-relaxed font-bold drop-shadow-xl bg-clip-text"
+          >
+            Meu mundo era apenas caos e poeira estelar.
+          </h2>
+        </div>
+
+        <!-- Frase 2: Vinicius de Moraes -->
+        <div class="text-slide flex flex-col items-center gap-8" data-index="1">
+          <p
+            class="poetic-font text-4xl md:text-6xl text-white drop-shadow-[0_4px_4px_rgba(0,0,0,1)]"
+          >
+            "De tudo, ao meu amor serei atento <br />
+            Antes, e com tal zelo, e sempre, e tanto..."
+          </p>
+          <p
+            class="text-sm md:text-base text-gray-200 uppercase tracking-widest font-bold drop-shadow-lg"
+          >
+            — Vinicius de Moraes
+          </p>
+        </div>
+
+        <!-- Frase 3: Pablo Neruda -->
+        <div class="text-slide flex flex-col items-center gap-8" data-index="2">
+          <p
+            class="poetic-font text-3xl md:text-6xl text-white leading-relaxed max-w-4xl drop-shadow-[0_4px_4px_rgba(0,0,0,1)]"
+          >
+            "Amo-te como se amam certas coisas obscuras,<br />
+            secretamente, entre a sombra e a alma."
+          </p>
+          <p
+            class="text-sm md:text-base text-gray-200 uppercase tracking-widest font-bold drop-shadow-lg"
+          >
+            — Pablo Neruda
+          </p>
+        </div>
+
+        <!-- Frase 4: Conclusão Cósmica -->
+        <div class="text-slide flex flex-col items-center gap-6" data-index="3">
+          <h2
+            class="cinematic-font text-3xl md:text-5xl text-white font-bold drop-shadow-2xl"
+          >
+            E em meio a bilhões de galáxias...
+          </h2>
+          <p
+            class="text-xl md:text-2xl text-gray-100 font-semibold drop-shadow-xl"
+          >
+            Meus átomos encontraram os seus.
+          </p>
+        </div>
+
+        <!-- Frase Final -->
+        <div class="text-slide flex flex-col items-center gap-8" data-index="4">
+          <h1
+            class="poetic-font text-7xl md:text-9xl text-white drop-shadow-[0_0_25px_rgba(220,20,60,0.8)]"
+          >
+            Eu Te Amo
+          </h1>
+          <p
+            class="text-lg md:text-xl text-gray-100 tracking-[0.4em] uppercase mt-4 font-bold drop-shadow-lg"
+          >
+            Para sempre, Maria.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // --- Configuração Three.js ---
+      const container = document.getElementById("canvas-container");
+      const scene = new THREE.Scene();
+
+      // Fundo mais profundo
+      scene.fog = new THREE.FogExp2(0x020001, 0.0015);
+
+      const camera = new THREE.PerspectiveCamera(
+        75,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        1000,
+      );
+      camera.position.z = 35; // Um pouco mais longe para caber o texto
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+      });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(window.devicePixelRatio);
+      container.appendChild(renderer.domElement);
+
+      // --- Configuração das Partículas ---
+      let isFormingHeart = false;
+      let time = 0;
+      const particleCount = 5000; // Mais partículas para definição
+
+      const geometry = new THREE.BufferGeometry();
+      const positions = new Float32Array(particleCount * 3);
+      const targetPositions = new Float32Array(particleCount * 3);
+      const velocities = new Float32Array(particleCount * 3);
+      const colors = new Float32Array(particleCount * 3);
+
+      function getHeartPoint() {
+        let x, y, z;
+        while (true) {
+          x = (Math.random() * 2 - 1) * 1.5;
+          y = (Math.random() * 2 - 1) * 1.5;
+          z = (Math.random() * 2 - 1) * 1.5;
+          const a = x * x + (9 / 4) * y * y + z * z - 1;
+          if (
+            a * a * a - x * x * z * z * z - (9 / 80) * y * y * z * z * z <
+            0
+          ) {
+            return { x: x * 12, y: y * 12, z: z * 12 }; // Coração um pouco maior
+          }
+        }
+      }
+
+      const color1 = new THREE.Color(0xff0a43); // Vermelho Sangue
+      const color2 = new THREE.Color(0xff8fab); // Rosa Suave
+      const color3 = new THREE.Color(0xffffff); // Estrela
+
+      for (let i = 0; i < particleCount; i++) {
+        // Posições iniciais (O Universo espalhado)
+        positions[i * 3] = (Math.random() - 0.5) * 140;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 140;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 140;
+
+        const heart = getHeartPoint();
+        targetPositions[i * 3] = heart.x;
+        targetPositions[i * 3 + 1] = heart.y;
+        targetPositions[i * 3 + 2] = heart.z;
+
+        velocities[i * 3] = (Math.random() - 0.5) * 0.02;
+        velocities[i * 3 + 1] = (Math.random() - 0.5) * 0.02;
+        velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.02;
+
+        const mixedColor =
+          Math.random() > 0.6 ? color1 : Math.random() > 0.5 ? color2 : color3;
+        colors[i * 3] = mixedColor.r;
+        colors[i * 3 + 1] = mixedColor.g;
+        colors[i * 3 + 2] = mixedColor.b;
+      }
+
+      geometry.setAttribute(
+        "position",
+        new THREE.BufferAttribute(positions, 3),
+      );
+      geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+
+      function getTexture() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 32;
+        canvas.height = 32;
+        const ctx = canvas.getContext("2d");
+        const grad = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+        grad.addColorStop(0, "rgba(255,255,255,1)");
+        grad.addColorStop(0.4, "rgba(255,255,255,0.3)");
+        grad.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 32, 32);
+        return new THREE.Texture(canvas);
+      }
+      const tex = getTexture();
+      tex.needsUpdate = true;
+
+      const material = new THREE.PointsMaterial({
+        size: 0.5,
+        map: tex,
+        vertexColors: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        transparent: true,
+        opacity: 0.9,
+      });
+
+      const particles = new THREE.Points(geometry, material);
+      scene.add(particles);
+
+      // --- Controle de Slides e Animação ---
+      const introScreen = document.getElementById("intro-screen");
+      const startBtn = document.getElementById("start-btn");
+      const slides = document.querySelectorAll(".text-slide");
+      let currentSlide = 0;
+
+      function nextSlide() {
+        // Remove active class from current
+        if (currentSlide < slides.length) {
+          slides[currentSlide].classList.remove("active");
+        }
+
+        currentSlide++;
+
+        // Add active class to next if exists
+        if (currentSlide < slides.length) {
+          setTimeout(() => {
+            slides[currentSlide].classList.add("active");
+
+            // Calcula tempo para o próximo slide baseado no tamanho do texto
+            let readingTime = 5000; // Base 5s
+            if (currentSlide === slides.length - 1) return; // Para no último
+
+            setTimeout(nextSlide, readingTime);
+          }, 1500); // Espera o anterior desaparecer
+        }
+      }
+
+      startBtn.addEventListener("click", () => {
+        isFormingHeart = true;
+        introScreen.classList.add("hidden");
+
+        // Inicia a sequência de slides após o coração começar a formar
+        setTimeout(() => {
+          slides[0].classList.add("active");
+          setTimeout(nextSlide, 4000); // Tempo do primeiro slide
+        }, 1000);
+      });
+
+      // --- Loop de Renderização ---
+      let mouseX = 0;
+      let mouseY = 0;
+      let targetRotationX = 0;
+      let targetRotationY = 0;
+
+      document.addEventListener("mousemove", (e) => {
+        mouseX = (e.clientX - window.innerWidth / 2) * 0.0005;
+        mouseY = (e.clientY - window.innerHeight / 2) * 0.0005;
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        time += 0.005;
+
+        const positionsAttr = particles.geometry.attributes.position;
+        const currentPositions = positionsAttr.array;
+
+        // Rotação Suave da Câmera/Objeto
+        particles.rotation.y += 0.001 + mouseX * 0.1;
+        particles.rotation.x += mouseY * 0.1;
+
+        for (let i = 0; i < particleCount; i++) {
+          const ix = i * 3;
+          const iy = i * 3 + 1;
+          const iz = i * 3 + 2;
+
+          if (isFormingHeart) {
+            // Velocidade de formação mais lenta e dramática
+            currentPositions[ix] +=
+              (targetPositions[ix] - currentPositions[ix]) * 0.02;
+            currentPositions[iy] +=
+              (targetPositions[iy] - currentPositions[iy]) * 0.02;
+            currentPositions[iz] +=
+              (targetPositions[iz] - currentPositions[iz]) * 0.02;
+          } else {
+            // Flutuação cósmica
+            currentPositions[ix] += Math.sin(time * 0.5 + i) * 0.03;
+            currentPositions[iy] += Math.cos(time * 0.3 + i) * 0.03;
+            currentPositions[iz] += Math.sin(time * 0.4 + i) * 0.03;
+          }
+        }
+
+        if (isFormingHeart) {
+          // Batida do coração lenta e profunda
+          const beat =
+            1 + Math.sin(time * 3) * 0.03 + Math.sin(time * 6) * 0.01;
+          particles.scale.set(beat, beat, beat);
+        }
+
+        positionsAttr.needsUpdate = true;
+        renderer.render(scene, camera);
+      }
+
+      animate();
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    </script>
+  </body>
+</html>
